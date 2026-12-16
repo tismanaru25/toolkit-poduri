@@ -212,6 +212,7 @@ textarea{min-height:90px}
    </div>
   </div>
   <div>
+   <p class="small" style="margin:0 0 8px">ℓ se măsoară de la punctul de prindere până la <strong>mijlocul</strong> obiectului, nu până la nod.</p>
    <div class="scroll"><table id="dqT"><thead><tr><th>Nr.</th><th>ℓ (cm)</th><th>t₁₀ (s)</th><th>T (s)</th><th>T² (s²)</th></tr></thead><tbody></tbody></table></div>
    <div class="row" style="margin:10px 0"><button id="dqDemo">Încarcă date-exemplu</button><button id="dqClr">Golește</button></div>
    <div class="fig" style="min-height:260px"><svg id="dqPlot" role="img" aria-label="Graficul T pătrat în funcție de lungime"></svg></div>
@@ -232,6 +233,7 @@ textarea{min-height:90px}
   <div class="ctrls">
    <div><label for="rF">Frecvența împingerilor (pașii) <span class="val" id="rFv"></span></label><input type="range" id="rF" min="0.3" max="2" step="0.01" value="0.6"></div>
    <div><label for="rZ">Amortizarea podului <span class="val" id="rZv"></span></label><input type="range" id="rZ" min="0.02" max="0.4" step="0.01" value="0.02"></div>
+   <p class="small" style="margin:0">După fiecare mutare a glisorului, așteaptă cam 10 secunde: oscilația crește încet.</p>
    <p style="margin:0">Amplitudinea podului: <span class="read" id="rA">–</span></p>
    <p class="small" style="margin:0">Amplitudinea este dată de câte ori e mai mare decât deplasarea pe care ar produce-o aceeași forță aplicată constant.</p>
    <div class="fig" style="min-height:190px"><svg id="resCurve" role="img" aria-label="Curba de rezonanță"></svg></div>
@@ -286,6 +288,11 @@ textarea{min-height:90px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
 .cards button{min-height:70px}
 .cards button.sel{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.finish{margin-top:28px;padding-top:22px;border-top:2px solid var(--line)}
+button.fin{font-size:18px;padding:10px 22px;text-align:center}
+.sumbox{margin-top:16px;background:var(--panel);border-radius:14px;padding:20px 22px}
+.sumbox h4{font-family:Archivo,system-ui,sans-serif;font-size:17px;margin:16px 0 4px}
+.sumbox ul{margin:0;padding-left:1.2em}.sumbox li{margin:4px 0;max-width:80ch}
 footer{background:var(--teal);color:#d5e6e8}footer a{color:#ffd2c6}footer h3{color:#fff}
 </style>
 <section class="band piece" id="final"><div class="wrap">
@@ -306,12 +313,50 @@ footer{background:var(--teal);color:#d5e6e8}footer a{color:#ffd2c6}footer h3{col
    <div class="row" style="margin-top:10px"><button class="pri" id="copy">Copiază rezumatul pentru profesor</button><span class="fb" id="copyFb"></span></div>
   </div>
  </div>
+ <div class="finish">
+  <p style="margin:0 0 10px">Ai terminat traseul? Apasă butonul de mai jos ca să închei lecția.</p>
+  <div class="row"><button class="pri fin" id="finish">Finalizează lecția</button><button class="fin" id="sumBtn" hidden aria-expanded="false" aria-controls="summary">Rezumatul lecției</button></div>
+  <p class="fb" id="finFb"></p>
+  <div class="sumbox" id="summary" hidden>
+   <h3>Rezumatul lecției: oscilații și rezonanță</h3>
+   <h4>1. Frecvența proprie</h4>
+   <ul>
+    <li>Orice oscilator are un ritm propriu, stabilit de construcția lui: o perioadă proprie T și o frecvență proprie f = 1/T.</li>
+    <li>Pendulul gravitațional, la unghiuri mici: <strong>T = 2π√(ℓ/g)</strong>. Perioada nu depinde de masă. Crește cu lungimea firului și scade când g e mai mare.</li>
+    <li>Corpul prins de un resort: <strong>T = 2π√(m/k)</strong>. Aici masa contează.</li>
+    <li>La unghiuri mari (de exemplu 60°) perioada pendulului iese cu aproximativ 7% mai mare decât dă formula. Formula este un model, valabil pentru oscilații mici.</li>
+   </ul>
+   <h4>2. Verificarea modelului cu date</h4>
+   <ul>
+    <li>Din T = 2π√(ℓ/g) rezultă T² = (4π²/g)·ℓ: graficul lui T² în funcție de ℓ este o dreaptă prin origine.</li>
+    <li>Din panta dreptei se calculează g = 4π² / pantă. Cu un pendul făcut acasă se obține o valoare apropiată de 9,81 m/s².</li>
+    <li>Ca să măsori bine: lungimea până la mijlocul obiectului, unghi mic, timpul pentru 10 oscilații complete.</li>
+   </ul>
+   <h4>3. Oscilații forțate și rezonanța</h4>
+   <ul>
+    <li>Când un oscilator este împins periodic, el ajunge să oscileze cu frecvența forței, nu cu frecvența lui proprie.</li>
+    <li>Amplitudinea este cea mai mare când frecvența forței este egală cu frecvența proprie. Acesta este fenomenul de <strong>rezonanță</strong>: fiecare împingere vine exact când ajută mișcarea, iar energia se adună de la o oscilație la alta.</li>
+    <li><strong>Amortizarea</strong> transformă o parte din energie în căldură la fiecare oscilație. Cu cât amortizarea e mai mare, cu atât vârful curbei de rezonanță e mai mic și curba mai lată.</li>
+   </ul>
+   <h4>4. Cazuri reale</h4>
+   <ul>
+    <li>Millennium Bridge, Londra (2000): pașii oamenilor împingeau podul lateral cam o dată pe secundă, aproape de frecvența proprie a podului. Podul a fost închis după două zile și redeschis în 2002, după montarea a 37 de amortizoare vâscoase și 52 de amortizoare cu masă acordată.</li>
+    <li>Taipei 101: o sferă de oțel de 660 de tone, suspendată între etajele 87 și 92, oscilează în opoziție cu clădirea și îi preia energia. Pendulul are aproape aceeași frecvență ca turnul.</li>
+    <li>Podul Tacoma Narrows (1940) nu a căzut din rezonanță simplă, ci din flutter aeroelastic: mișcarea podului în vânt își întreținea singură oscilația.</li>
+   </ul>
+   <h4>5. Rezonanța în jurul tău</h4>
+   <ul>
+    <li>O folosești: împingi leagănul o dată pe perioadă, exact când începe să coboare.</li>
+    <li>O eviți: amortizoarele mașinii de spălat, suporturile de cauciuc ale motoarelor, garniturile de la geamuri.</li>
+   </ul>
+  </div>
+ </div>
 </div></section>
 
 <footer class="band"><div class="wrap grid2">
  <div>
   <h3>Despre kit</h3>
-  <p>Toolkit realizat de echipa ……… (Instruire asistată de calculator, UPB, 2026–2027), pentru elevii de clasa a XI-a, profil real, unitatea „Oscilații și unde mecanice”.</p>
+  <p>Toolkit realizat de Tismănaru Luca-Eric, Pană Sara-Alessandra, Radu Diana Maria, Sultana Ioana Raisa și Dragomir Olga (Instruire asistată de calculator, UPB, 2026–2027), pentru elevii de clasa a XI-a, profil real, unitatea „Oscilații și unde mecanice”.</p>
   <p>Simulările au fost scrise cu ajutorul unui asistent IA; relațiile fizice (T = 2π√(ℓ/g), oscilatorul forțat și amortizat, amortizorul cu masă acordată) au fost verificate de echipă cu formulele din manual. Nu se colectează date: progresul și textele rămân doar în browserul tău.</p>
  </div>
  <div>
@@ -499,7 +544,11 @@ $('cards').innerHTML=CARDS.map((c,i)=>`<button data-k="${i}" class="${S.card===i
 const paintCard=()=>{if(S.card!=null)$('trTxt').textContent=CARDS[S.card][1]};paintCard();
 $('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.card=+b.dataset.k;save();$('cards').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));paintCard();finCheck()});
 $('tr').addEventListener('input',finCheck);
-function finCheck(){if(S.card!=null&&(S.txt.tr||'').trim().split(/\s+/).length>=15&&S.chk.filter(Boolean).length>=3)done('final')}
+function finCheck(){}
+function showFinished(){$('sumBtn').hidden=false;$('finFb').textContent='Lecție încheiată: ai parcurs toate cele 6 etape (6/6). Deschide rezumatul ca să recapitulezi.';$('finFb').className='fb ok'}
+$('finish').addEventListener('click',()=>{PIECES.forEach(p=>{S.done[p]=true});S.finished=true;save();paintProg();showFinished();$('sumBtn').focus()});
+$('sumBtn').addEventListener('click',()=>{const box=$('summary'),open=box.hidden;box.hidden=!open;$('sumBtn').setAttribute('aria-expanded',String(open));$('sumBtn').textContent=open?'Ascunde rezumatul':'Rezumatul lecției';if(open)box.scrollIntoView({block:'nearest'})});
+if(S.finished)showFinished();
 $('copy').addEventListener('click',async()=>{const names={p1:'P1',p2:'P2',p3:'P3',p4:'P4',p5:'P5',final:'Final'};
  const txt=['Toolkit „De ce dansează podurile?” – rezumat','Piese finalizate: '+(PIECES.filter(p=>S.done[p]).map(p=>names[p]).join(', ')||'niciuna'),'Ipoteza din P1: '+(S.txt.hyp||'–'),'g măsurat în P3: '+$('dqG').textContent+' m/s²'+(demoUsed?' (date-exemplu)':''),'Pot să: '+CH.filter((c,i)=>S.chk[i]).join('; '),'Card de transfer: '+(S.card!=null?CARDS[S.card][0]:'–'),'Explicația mea: '+(S.txt.tr||'–')].join('\n');
  try{await navigator.clipboard.writeText(txt);$('copyFb').textContent='Copiat. Lipește-l unde ți-a cerut profesorul.';$('copyFb').className='fb ok'}catch(e){$('copyFb').textContent='Copierea nu e permisă aici; selectează textele manual.';$('copyFb').className='fb no'}});
