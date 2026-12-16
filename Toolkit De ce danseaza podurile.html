@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De ce dansează podurile?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: curios, direct, ca un inginer care îți arată laboratorul; pentru elevi de 16-17 ani
+   IDEA: dosarul de inspecție al unui pod care s-a clătinat; fiecare piesă e o filă din dosar
+   PICTURE: pod suspendat în profil, cu tablierul care oscilează; simulări mari, care se mișcă
+   COLOUR and TYPE: oțel-teal adânc, alb, accent portocaliu de semnalizare; Archivo 800 + Source Sans 3
+   LAYOUT: bandă hero full-bleed, bară de progres, apoi file numerotate P1–P5 într-o coloană lată */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1719);--ink:light-dark(#11232a,#e6eef0);--mute:light-dark(#4c6168,#9db1b7);--teal:light-dark(#0b4f5c,#0a3a44);--teal2:light-dark(#127082,#3fa7b8);--panel:light-dark(#eef3f2,#132529);--line:light-dark(#cfdcdc,#24404a);--acc:#ff5a36;--ok:light-dark(#1d7a46,#5fd08e);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800}h3{font-size:20px;font-weight:700}
+a{color:var(--teal2)}p{margin:.5em 0 .9em;max-width:70ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.fig{position:relative;min-height:320px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--teal);color:#f2f7f7;padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:end}
+.hero h1{font-size:clamp(36px,5.6vw,58px);font-weight:800;margin-top:.2em}
+.hero .kick{font-weight:600;color:#ffd2c6;margin:0}
+.hero p{color:#d5e6e8}
+.hero .fig{min-height:300px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 28px}
+.chip{border:1px solid #ffffff55;border-radius:99px;padding:4px 12px;font-size:15px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .fig{min-height:220px}}
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <p class="kick">Toolkit STEAM · Fizică, clasa a XI-a</p>
+   <h1>De ce dansează podurile?</h1>
+   <p>Un pod nou, de oțel, s-a legănat sub pașii a mii de oameni și a fost închis după două zile. În 5 piese vei afla de ce, vei măsura oscilații cu propriile mâini și vei proiecta un amortizor care salvează un zgârie-nori.</p>
+   <div class="chips"><span class="chip">Oscilații și rezonanță</span><span class="chip">cca 100 min</span><span class="chip">telefon sau laptop</span></div>
+  </div>
+  <div class="fig" aria-label="Pod suspendat al cărui tablier oscilează"><svg id="heroSvg" role="img"></svg></div>
+ </div>
+</header>
+
+<style>
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.prog .wrap{display:flex;gap:6px;align-items:center;padding:10px max(5vw,16px);overflow-x:auto}
+.prog a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:600;font-size:15px;min-height:40px;display:flex;align-items:center;gap:6px}
+.prog a.done{background:var(--teal2);border-color:var(--teal2);color:#fff}
+.prog a.done::after{content:"✓"}
+.prog .bar{flex:1 0 120px;height:8px;background:var(--panel);border-radius:9px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+@media(max-width:900px){.prog{position:static}}
+</style>
+<nav class="prog" aria-label="Traseul tău"><div class="wrap">
+ <a href="#ghid">Start</a><a href="#p1" data-p="p1">P1</a><a href="#p2" data-p="p2">P2</a><a href="#p3" data-p="p3">P3</a><a href="#p4" data-p="p4">P4</a><a href="#p5" data-p="p5">P5</a><a href="#final" data-p="final">Final</a>
+ <div class="bar" title="Progres"><i id="progBar"></i></div><span id="progTxt" style="flex:none;font-size:15px;color:var(--mute)">0/6</span>
+</div></nav>
+
+<style>
+.ghid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
+.route{list-style:none;margin:0;padding:0;counter-reset:r}
+.route li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.route b{font-family:Archivo;font-size:22px;color:var(--teal2)}
+.route small{color:var(--mute);white-space:nowrap}
+.box{background:var(--panel);border-radius:14px;padding:18px 20px}
+.box ul{margin:.3em 0;padding-left:1.2em}
+@media(max-width:760px){.ghid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="ghid"><div class="wrap">
+ <h2>Mini-ghid: cum folosești kit-ul</h2>
+ <p>Kit-ul e făcut ca să-l parcurgi singur. Fiecare piesă îți spune ce ai de făcut, cât durează, de ce ai nevoie și cum îți verifici răspunsul. Când treci verificarea, piesa se bifează în bara de sus. Progresul rămâne salvat în acest browser.</p>
+ <div class="ghid">
+  <ol class="route">
+   <li><b>P1</b><span><strong>Misterul podului care se clătina.</strong> Citești povestea, alegi o explicație, primești feedback.</span><small>10 min</small></li>
+   <li><b>P2</b><span><strong>Laboratorul pendulului.</strong> Testezi în simulare de ce depinde perioada.</span><small>15 min</small></li>
+   <li><b>P3</b><span><strong>Data quest: pendulul tău.</strong> Măsori acasă și calculezi g din datele tale.</span><small>25 min</small></li>
+   <li><b>P4</b><span><strong>Atelierul rezonanței.</strong> Împingi un pod virtual și cauți frecvența periculoasă.</span><small>20 min</small></li>
+   <li><b>P5</b><span><strong>Provocarea inginerului.</strong> Reglezi amortizorul unui zgârie-nori.</span><small>20 min</small></li>
+   <li><b>Final</b><span><strong>Autoevaluare și transfer.</strong> Recunoști rezonanța în viața ta.</span><small>10 min</small></li>
+  </ol>
+  <div>
+   <div class="box"><h3>Ai nevoie de</h3><ul><li>telefon sau laptop cu browser (fără cont)</li><li>pentru P3: o sfoară de 1–1,5 m, un obiect mic și greu (cheie, piuliță), o riglă sau ruletă, cronometrul telefonului</li><li>caietul de fizică, pentru notițe</li></ul></div>
+   <div class="box" style="margin-top:14px"><h3>Cum lucrezi</h3><ul><li>Mergi în ordine: fiecare piesă folosește ce ai aflat înainte.</li><li>Fă întâi predicția, apoi verifică. Greșeala e informație, nu notă.</li><li>Poți împărți traseul în două ședințe: P1–P3, apoi P4–Final.</li><li>Dacă te blochezi, deschide „Indiciu”.</li></ul></div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.piece{border-top:6px solid var(--teal)}
+.phead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline;margin-bottom:6px}
+.tag{font-weight:700;color:var(--acc)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.meta span{background:var(--panel);border-radius:8px;padding:4px 10px;font-size:15px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.q{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.q p{margin-top:0;font-weight:600}
+.opts{display:grid;gap:8px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;cursor:pointer;text-align:left}
+button:hover{border-color:var(--teal2)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--teal2);border-color:var(--teal2);color:#fff;text-align:center}
+.opts button.right{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.opts button.wrong{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.fb{min-height:1.4em;margin:8px 0 0;font-weight:400}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+details{margin:10px 0}summary{cursor:pointer;font-weight:600;color:var(--teal2);min-height:32px}
+.next{margin-top:18px;padding:14px 18px;border-left:4px solid var(--acc);background:var(--panel);border-radius:0 12px 12px 0}
+label{font-weight:600;display:block}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:36px}
+input[type=number],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+textarea{min-height:90px}
+.val{float:right;font-weight:700;color:var(--teal2);white-space:nowrap}
+.read{font-family:Archivo;font-size:clamp(26px,4vw,36px);font-weight:800;color:var(--teal2);white-space:nowrap}
+.small{font-size:14px;color:var(--mute)}
+.formula{font-family:Archivo;font-size:22px;background:var(--panel);display:inline-block;padding:8px 14px;border-radius:10px}
+</style>
+
+<section class="band piece" id="p1"><div class="wrap">
+ <div class="phead"><span class="tag">Piesa 1</span><h2>Misterul podului care se clătina</h2></div>
+ <div class="meta"><span>10 min</span><span>Competența: explici un fenomen</span><span>Format: poveste cu alegeri</span></div>
+ <div class="grid2">
+  <div>
+   <h3>Londra, 10 iunie 2000</h3>
+   <p>Se deschide Millennium Bridge, primul pod nou peste Tamisa din Londra după mai bine de un secol: o pasarelă pietonală subțire, de oțel, între Catedrala St Paul și muzeul Tate Modern. În prima zi îl traversează cam 90.000 de oameni.</p>
+   <p>Când pe pod sunt sute de oameni, tablierul începe să se legene <em>lateral</em>, stânga-dreapta. Oamenii își depărtează picioarele ca să-și țină echilibrul și, fără să-și dea seama, încep să pășească toți în același ritm. Cu cât merg mai sincronizat, cu atât podul se leagănă mai tare.</p>
+   <p>Pe 12 iunie, la doar două zile după inaugurare, podul este închis.</p>
+   <p class="small">Surse: Wikipedia, „Millennium Bridge, London”; City Bridge Foundation. Caută „Millennium Bridge wobble” pe internet ca să vezi filmări reale.</p>
+  </div>
+  <div>
+   <div class="q" id="q1a"></div>
+   <div class="q">
+    <p>Ipoteza ta pentru dosar</p>
+    <label for="hyp" class="small" style="font-weight:400">Scrie în 1–2 propoziții: ce condiție trebuie îndeplinită ca niște forțe mici (pașii) să producă oscilații mari? Vei reveni la ea la P4.</label>
+    <textarea id="hyp" data-save="hyp" placeholder="Cred că..."></textarea>
+   </div>
+   <div class="q" id="q1b"></div>
+  </div>
+ </div>
+ <div class="next"><strong>Mai departe:</strong> ca să înțelegi un pod care oscilează, începi cu cel mai simplu oscilator: pendulul. În P2 afli de ce depinde ritmul lui propriu.</div>
+</div></section>
+
+<style>
+.labbox{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px}
+.labbox .fig{min-height:360px;background:var(--panel);border-radius:14px}
+.ctrls{display:grid;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:820px){.labbox{grid-template-columns:minmax(0,1fr)}.labbox .fig{min-height:300px}}
+</style>
+<section class="band piece" id="p2"><div class="wrap">
+ <div class="phead"><span class="tag">Piesa 2</span><h2>Laboratorul pendulului</h2></div>
+ <div class="meta"><span>15 min</span><span>Competența: construiești și folosești un model</span><span>Format: simulare interactivă</span></div>
+ <p><strong>Ce ai de făcut:</strong> răspunde întâi la predicții (dreapta jos), apoi verifică-le în simulare. Pentru a măsura perioada, lasă pendulul să facă mai multe oscilații și împarte timpul la numărul lor.</p>
+ <div class="labbox">
+  <div class="fig"><canvas id="pend" aria-label="Simulare de pendul gravitațional"></canvas></div>
+  <div class="ctrls">
+   <div><label for="pL">Lungimea firului <span class="val" id="pLv"></span></label><input type="range" id="pL" min="0.2" max="2" step="0.05" value="1"></div>
+   <div><label for="pM">Masa corpului <span class="val" id="pMv"></span></label><input type="range" id="pM" min="0.1" max="2" step="0.1" value="0.5"></div>
+   <div><label for="pA">Unghiul inițial <span class="val" id="pAv"></span></label><input type="range" id="pA" min="5" max="60" step="1" value="10"></div>
+   <div><label for="pG">Unde faci experimentul</label><select id="pG"><option value="9.81">Pământ (g = 9,81 m/s²)</option><option value="1.62">Lună (g = 1,62 m/s²)</option><option value="3.71">Marte (g = 3,71 m/s²)</option></select></div>
+   <div class="row"><button class="pri" id="pGo">Lansează din nou</button><span>Oscilații complete: <strong id="pN">0</strong> · Timp: <strong id="pT">0,00 s</strong></span></div>
+   <p class="small" style="margin:0">Perioada măsurată = timp ÷ oscilații = <strong id="pPer">–</strong></p>
+  </div>
+ </div>
+ <div class="grid2" style="margin-top:8px">
+  <div id="q2"></div>
+  <div>
+   <div class="q"><p>Modelul și limita lui</p>
+    <p style="font-weight:400">Pentru unghiuri mici (sub aproximativ 10°), perioada pendulului gravitațional este</p>
+    <p><span class="formula">T = 2π √(ℓ / g)</span></p>
+    <p style="font-weight:400">Masa nu apare în formulă. Dar la 60° perioada măsurată iese cu circa 7% mai mare decât cea calculată: formula e un <em>model</em>, valabil doar pentru oscilații mici.</p>
+    <p style="font-weight:400">Același tip de comportare are corpul prins de un resort: <span class="formula" style="font-size:18px">T = 2π √(m / k)</span>. Verifică-l în simularea PhET <a href="https://phet.colorado.edu/sims/html/masses-and-springs/latest/masses-and-springs_ro.html">Mase și resorturi</a> (în română, gratuită). Varianta PhET a pendulului: <a href="https://phet.colorado.edu/sims/html/pendulum-lab/latest/pendulum-lab_ro.html">Laborator – studiul pendulului</a>.</p>
+   </div>
+  </div>
+ </div>
+ <div class="next"><strong>Mai departe:</strong> o simulare face ce i-a programat cineva. Funcționează și în realitate? În P3 construiești un pendul și verifici modelul cu datele tale.</div>
+</div></section>
+
+<style>
+.dq table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.dq th,.dq td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:right}
+.dq th:first-child,.dq td:first-child{text-align:left}
+.dq td input{width:6.5em;text-align:right}
+.steps{padding-left:1.2em}.steps li{margin:.35em 0}
+</style>
+<section class="band piece dq" id="p3"><div class="wrap">
+ <div class="phead"><span class="tag">Piesa 3</span><h2>Data quest: măsoară-ți propriul pendul</h2></div>
+ <div class="meta"><span>25 min</span><span>Competența: măsori, organizezi date, verifici un model</span><span>Format: experiment acasă + foaie de calcul</span></div>
+ <div class="grid2">
+  <div>
+   <h3>Pași</h3>
+   <ol class="steps">
+    <li>Leagă obiectul de sfoară și prinde capătul de un punct fix (clanța unei uși, marginea mesei, cu bandă adezivă).</li>
+    <li>Măsoară lungimea ℓ <strong>de la punctul de prindere până la mijlocul obiectului</strong>.</li>
+    <li>Depărtează obiectul puțin (unghi mic, cel mult cât o palmă lateral) și lasă-l liber, fără să-l împingi.</li>
+    <li>Cronometrează <strong>10 oscilații complete</strong> (dus-întors = una). Zece oscilații reduc eroarea ta de reacție.</li>
+    <li>Repetă pentru 4–5 lungimi diferite (de exemplu 30, 50, 70, 90, 110 cm) și completează tabelul.</li>
+   </ol>
+   <p class="small">Varianta pentru curioși: aplicația gratuită <a href="https://phyphox.org">phyphox</a> (RWTH Aachen, Android și iOS) are un experiment „Pendul” care măsoară automat perioada cu senzorii telefonului. Nu agăța telefonul fără un suport sigur.</p>
+   <div class="q"><p>De ce reprezentăm T² în funcție de ℓ, și nu T?</p>
+    <details><summary>Indiciu</summary><p>Ridică la pătrat formula T = 2π√(ℓ/g). Ce fel de dependență obții între T² și ℓ? Ce înseamnă panta dreptei?</p></details>
+    <details><summary>Răspuns</summary><p>T² = (4π²/g)·ℓ, adică o dreaptă prin origine. Panta ei este 4π²/g, deci g = 4π² / pantă. O dreaptă se verifică mult mai ușor cu ochiul decât o curbă.</p></details>
+   </div>
+  </div>
+  <div>
+   <div class="scroll"><table id="dqT"><thead><tr><th>Nr.</th><th>ℓ (cm)</th><th>t₁₀ (s)</th><th>T (s)</th><th>T² (s²)</th></tr></thead><tbody></tbody></table></div>
+   <div class="row" style="margin:10px 0"><button id="dqDemo">Încarcă date-exemplu</button><button id="dqClr">Golește</button></div>
+   <div class="fig" style="min-height:260px"><svg id="dqPlot" role="img" aria-label="Graficul T pătrat în funcție de lungime"></svg></div>
+   <p>g din datele tale: <span class="read" id="dqG">–</span></p>
+   <p class="fb" id="dqFb">Completează cel puțin 3 rânduri.</p>
+   <p class="small">Datele-exemplu sunt inventate, ca să vezi cum arată un set bun. Pentru bifă folosește datele tale.</p>
+  </div>
+ </div>
+ <div class="next"><strong>Mai departe:</strong> fiecare oscilator are un ritm propriu, stabilit de construcția lui, nu de cât de tare îl împingi. Ce se întâmplă dacă cineva îl împinge exact în ritmul ăsta? Asta e întrebarea din P4.</div>
+</div></section>
+
+<section class="band piece" id="p4"><div class="wrap">
+ <div class="phead"><span class="tag">Piesa 4</span><h2>Atelierul rezonanței</h2></div>
+ <div class="meta"><span>20 min</span><span>Competența: explici un fenomen cu un model</span><span>Format: simulare interactivă</span></div>
+ <p><strong>Ce ai de făcut:</strong> podul virtual are frecvența proprie de oscilație laterală de 1,0 Hz, apropiată de cea a podului din Londra. Pietonii îl împing periodic. Schimbă frecvența împingerilor și amortizarea, urmărește amplitudinea, apoi răspunde la cele trei sarcini.</p>
+ <div class="labbox">
+  <div class="fig"><canvas id="res" aria-label="Pod virtual care oscilează forțat"></canvas></div>
+  <div class="ctrls">
+   <div><label for="rF">Frecvența împingerilor (pașii) <span class="val" id="rFv"></span></label><input type="range" id="rF" min="0.3" max="2" step="0.01" value="0.6"></div>
+   <div><label for="rZ">Amortizarea podului <span class="val" id="rZv"></span></label><input type="range" id="rZ" min="0.02" max="0.4" step="0.01" value="0.02"></div>
+   <p style="margin:0">Amplitudinea podului: <span class="read" id="rA">–</span></p>
+   <p class="small" style="margin:0">Amplitudinea este dată de câte ori e mai mare decât deplasarea pe care ar produce-o aceeași forță aplicată constant.</p>
+   <div class="fig" style="min-height:190px"><svg id="resCurve" role="img" aria-label="Curba de rezonanță"></svg></div>
+  </div>
+ </div>
+ <div class="grid2" style="margin-top:8px">
+  <div class="q"><p>Sarcina 1. La ce frecvență a împingerilor obții amplitudinea maximă? (cu amortizarea la minimum)</p>
+   <div class="row"><input type="number" id="r1" step="0.01" placeholder="Hz" style="max-width:9em"><button class="pri" id="r1b">Verifică</button></div>
+   <p class="fb" id="r1f"></p>
+   <details><summary>Indiciu</summary><p>Mută încet glisorul și așteaptă câteva secunde după fiecare mutare: oscilația are nevoie de timp ca să crească.</p></details>
+  </div>
+  <div id="q4"></div>
+ </div>
+ <div class="q"><p>Revino la ipoteza ta din P1</p><p style="font-weight:400" id="hypBack" class="small">Nu ai scris încă o ipoteză în P1.</p>
+  <details><summary>Compară cu explicația comentată</summary><p>Un oscilator primește cea mai multă energie când este împins <strong>periodic, cu o frecvență egală (sau foarte apropiată) cu frecvența lui proprie</strong>. Acesta este fenomenul de <strong>rezonanță</strong>. Fiecare împingere vine exact când ajută mișcarea, așa că energia se adună de la o oscilație la alta. Amplitudinea crește până când energia pierdută prin frecare (amortizare) într-o perioadă egalează energia primită. De aceea amortizarea mică înseamnă vârf înalt. La Millennium Bridge, pașii oamenilor împingeau lateral cam o dată pe secundă, aproape de frecvența proprie a podului, iar oscilația podului îi făcea pe oameni să meargă și mai sincronizat.</p></details>
+ </div>
+ <div class="next"><strong>Mai departe:</strong> inginerii nu pot opri vântul sau pietonii. Pot în schimb adăuga un al doilea oscilator care „fură” energia. În P5 tu ești inginerul.</div>
+</div></section>
+
+<style>
+.goal{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.meter{flex:1 1 200px;height:14px;background:var(--panel);border-radius:9px;overflow:hidden;position:relative}
+.meter i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.meter s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);left:35%}
+.tf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.tf .row button{text-align:center;min-width:84px}
+</style>
+<section class="band piece" id="p5"><div class="wrap">
+ <div class="phead"><span class="tag">Piesa 5</span><h2>Provocarea inginerului: salvează turnul</h2></div>
+ <div class="meta"><span>20 min</span><span>Competența: folosești un model ca să proiectezi o soluție</span><span>Format: provocare de design + carduri</span></div>
+ <p>Turnul Taipei 101 (508 m) are în vârf o sferă de oțel de 660 de tone, suspendată între etajele 87 și 92: un <strong>amortizor cu masă acordată</strong>. E un pendul uriaș care oscilează în opoziție cu clădirea și îi preia energia. <strong>Misiunea ta:</strong> reglează amortizorul din turnul nostru virtual astfel încât vârful amplitudinii să scadă <strong>sub 35%</strong> din cel fără amortizor.</p>
+ <div class="labbox">
+  <div class="fig"><canvas id="tmd" aria-label="Turn cu pendul amortizor"></canvas></div>
+  <div class="ctrls">
+   <div><label for="tL">Lungimea pendulului <span class="val" id="tLv"></span></label><input type="range" id="tL" min="4" max="20" step="0.1" value="6"></div>
+   <div><label for="tM">Masa pendulului (% din masa turnului) <span class="val" id="tMv"></span></label><input type="range" id="tM" min="1" max="5" step="0.5" value="1"></div>
+   <div><label for="tZ">Frânarea pendulului (amortizoare hidraulice) <span class="val" id="tZv"></span></label><input type="range" id="tZ" min="0" max="0.3" step="0.01" value="0.02"></div>
+   <div class="goal"><span>Vârf față de turnul fără amortizor: <strong id="tPct">–</strong></span><div class="meter" title="Linia neagră e ținta de 35%"><i id="tBar"></i><s></s></div></div>
+   <p class="fb" id="tFb"></p>
+   <div class="fig" style="min-height:190px"><svg id="tmdCurve" role="img" aria-label="Răspunsul turnului cu și fără amortizor"></svg></div>
+   <details><summary>Indiciu</summary><p>Turnul virtual oscilează liber cu frecvența de 0,15 Hz (o perioadă de aproape 7 s). Ce lungime trebuie să aibă un pendul ca să aibă aceeași perioadă? Folosește formula din P2. Apoi încearcă puțin mai lung și joacă-te cu frânarea.</p></details>
+  </div>
+ </div>
+ <p class="small">Model simplificat, cu valori ilustrative: turnul are un singur mod de oscilație și amortizare proprie de 2%. Valorile reale ale clădirii Taipei 101 sunt altele.</p>
+ <div class="q"><p>Card: unde se oprește analogia? Adevărat sau fals?</p><div id="tfBox"></div></div>
+ <div class="next"><strong>Mai departe:</strong> ai văzut rezonanța la poduri și clădiri. Ultimul pas: o găsești în viața ta.</div>
+</div></section>
+
+<style>
+.checks label{font-weight:400;display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);min-height:44px}
+.checks input{width:22px;height:22px;flex:none;accent-color:var(--teal2);margin-top:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.cards button{min-height:70px}
+.cards button.sel{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+footer{background:var(--teal);color:#d5e6e8}footer a{color:#ffd2c6}footer h3{color:#fff}
+</style>
+<section class="band piece" id="final"><div class="wrap">
+ <div class="phead"><span class="tag">Final</span><h2>Autoevaluare și transfer</h2></div>
+ <div class="meta"><span>10 min</span><span>Format: instrument de autoevaluare + card de transfer</span></div>
+ <div class="grid2">
+  <div>
+   <h3>Pot să...</h3>
+   <div class="checks" id="checks"></div>
+  </div>
+  <div>
+   <h3>Card de transfer</h3>
+   <p>Alege o situație din viața ta și explică în 2–3 propoziții: cine este oscilatorul, ce îl împinge periodic și cum ai evita (sau folosi) rezonanța.</p>
+   <div class="cards" id="cards"></div>
+   <label for="tr" class="small" style="font-weight:400">Explicația ta</label>
+   <textarea id="tr" data-save="tr" placeholder="Oscilatorul este..."></textarea>
+   <details id="trModel"><summary>Compară cu un răspuns-model</summary><p id="trTxt">Alege întâi un card.</p></details>
+   <div class="row" style="margin-top:10px"><button class="pri" id="copy">Copiază rezumatul pentru profesor</button><span class="fb" id="copyFb"></span></div>
+  </div>
+ </div>
+</div></section>
+
+<footer class="band"><div class="wrap grid2">
+ <div>
+  <h3>Despre kit</h3>
+  <p>Toolkit realizat de echipa ……… (Instruire asistată de calculator, UPB, 2026–2027), pentru elevii de clasa a XI-a, profil real, unitatea „Oscilații și unde mecanice”.</p>
+  <p>Simulările au fost scrise cu ajutorul unui asistent IA; relațiile fizice (T = 2π√(ℓ/g), oscilatorul forțat și amortizat, amortizorul cu masă acordată) au fost verificate de echipă cu formulele din manual. Nu se colectează date: progresul și textele rămân doar în browserul tău.</p>
+ </div>
+ <div>
+  <h3>Surse</h3>
+  <p class="small" style="color:#d5e6e8">
+   <a href="https://en.wikipedia.org/wiki/Millennium_Bridge,_London">Millennium Bridge, London – Wikipedia</a><br>
+   <a href="https://www.citybridgefoundation.org.uk/news-and-blog/its-25-up-for-londons-iconic-millennium-bridge">City Bridge Foundation – 25 de ani de Millennium Bridge</a><br>
+   <a href="https://www.aps.org/apsnews/2016/11/collapse-of-tacoma-narrows-bridge">APS News – Collapse of the Tacoma Narrows Bridge</a><br>
+   <a href="https://www.guinnessworldrecords.com/world-records/774616-largest-tuned-mass-damper">Guinness World Records – Largest tuned mass damper</a><br>
+   <a href="https://phet.colorado.edu/ro/">PhET Interactive Simulations (română)</a><br>
+   <a href="https://phyphox.org">phyphox – RWTH Aachen</a>
+  </p>
+ </div>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';
+let CC={};const color=v=>{if(CC[v])return CC[v];const t=document.createElement('i');t.style.color=`var(${v})`;document.body.appendChild(t);const c=getComputedStyle(t).color;t.remove();return CC[v]=c};
+new MutationObserver(()=>{CC={}}).observe(document.documentElement,{attributes:true});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{CC={}});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEY='toolkit-rezonanta-v1';
+let S={done:{},txt:{},dq:[],card:null};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const PIECES=['p1','p2','p3','p4','p5','final'];
+function done(p){if(!S.done[p]){S.done[p]=true;save()}paintProg()}
+function paintProg(){let n=0;document.querySelectorAll('.prog a[data-p]').forEach(a=>{const d=!!S.done[a.dataset.p];a.classList.toggle('done',d);if(d)n++});$('progBar').style.width=(n/6*100)+'%';$('progTxt').textContent=n+'/6'}
+paintProg();
+document.querySelectorAll('[data-save]').forEach(t=>{t.value=S.txt[t.dataset.save]||'';t.addEventListener('input',()=>{S.txt[t.dataset.save]=t.value;save();if(t.id==='hyp')paintHyp()})});
+function paintHyp(){const h=(S.txt.hyp||'').trim();$('hypBack').textContent=h?'Ai scris: „'+h+'”. Se potrivește cu ce ai văzut în simulare?':'Nu ai scris încă o ipoteză în P1.'}
+paintHyp();
+
+/* quiz: întrebări cu variante și feedback pentru fiecare variantă */
+const solved={};
+function quiz(box,qs,piece,onAll){
+ const el=$(box);
+ el.innerHTML=qs.map((q,i)=>`<div class="q" style="margin:0 0 12px"><p>${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button data-i="${i}" data-j="${j}">${o[0]}</button>`).join('')}</div><p class="fb" id="${box}f${i}"></p></div>`).join('');
+ if(el.classList.contains('q')){el.classList.remove('q')}
+ const ok=new Set();
+ el.addEventListener('click',e=>{const b=e.target.closest('button[data-j]');if(!b)return;const i=+b.dataset.i,j=+b.dataset.j,q=qs[i],right=j===q.c;
+  b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('right','wrong'));b.classList.add(right?'right':'wrong');
+  const f=$(box+'f'+i);f.textContent=q.o[j][1];f.className='fb '+(right?'ok':'no');
+  if(right)ok.add(i);if(ok.size===qs.length){solved[box]=true;onAll?onAll():done(piece)}});
+}
+quiz('q1a',[{q:'Care crezi că a fost cauza legănării?',c:2,o:[
+ ['Vântul puternic din ziua inaugurării.','Nu. Legănarea apărea doar când pe pod erau mulți oameni și se liniștea când mulțimea pleca. Cauza era pe pod, nu în aer.'],
+ ['Podul era prea greu pentru stâlpii lui.','Nu. Greutatea apasă în jos, constant. Ea nu poate produce o legănare stânga-dreapta care crește în timp.'],
+ ['Pașii oamenilor îl împingeau lateral într-un ritm apropiat de ritmul propriu al podului.','Da, asta e pista bună. Când mergi, îți muți greutatea stânga-dreapta, deci împingi ușor podul lateral la fiecare pas. Rămâne de aflat de ce asemenea împingeri mici au contat atât de mult.'],
+ ['O sudură defectă care ceda treptat.','Nu. Structura era solidă: după reparații, podul folosește aceeași construcție. Problema era una de mișcare, nu de rezistență.']]}],'p1',()=>{p1check()});
+quiz('q1b',[{q:'Când mergi, piciorul stâng și cel drept alternează. Dacă faci 2 pași pe secundă, cu ce frecvență împingi podul lateral spre aceeași parte?',c:1,o:[
+ ['2 Hz','Nu chiar: spre stânga împingi doar la pașii cu un picior. Între ei vine un pas care împinge spre dreapta.'],
+ ['1 Hz','Corect. Un ciclu complet stânga-dreapta are 2 pași, deci forța laterală se repetă o dată pe secundă. Ține minte valoarea pentru P4.'],
+ ['4 Hz','Nu. Gândește-te câți pași cuprinde un ciclu complet stânga, dreapta, iar stânga.']]}],'p1',()=>{p1check()});
+function p1check(){if(solved.q1a&&solved.q1b)done('p1')}
+
+quiz('q2',[
+ {q:'Predicția 1. Dublezi masa corpului. Perioada...',c:2,o:[['crește','Verifică în simulare: mută glisorul de masă și măsoară din nou. Forța de greutate crește, dar crește și inerția, în aceeași proporție.'],['scade','Măsoară din nou cu altă masă. Corpul mai greu e tras mai tare, dar e și mai greu de accelerat.'],['rămâne aceeași','Corect. Greutatea și inerția cresc la fel, așa că masa se simplifică. De aceea masa nu apare în formula perioadei.']]},
+ {q:'Predicția 2. Faci firul de 4 ori mai lung. Perioada...',c:1,o:[['se dublează de 4 ori','Încearcă 0,5 m și apoi 2 m. Raportul perioadelor nu e 4.'],['se dublează','Corect. Perioada e proporțională cu rădăcina pătrată a lungimii: √4 = 2.'],['nu se schimbă','Măsoară cu 0,5 m și cu 2 m: diferența e clară.']]},
+ {q:'Predicția 3. Același pendul pe Lună (g de 6 ori mai mic). Perioada...',c:0,o:[['crește','Corect. Forța care îl readuce e mai mică, deci se mișcă mai încet: perioada crește de √6 ≈ 2,45 ori.'],['scade','Pe Lună, ce îl trage înapoi spre poziția de echilibru e mai slab. Va oscila mai repede sau mai încet?'],['rămâne aceeași','Schimbă locul experimentului în meniu și măsoară.']]}
+],'p2');
+
+/* --- erou: pod suspendat --- */
+const hero=$('heroSvg');let heroT=0;
+/* atârnătorile: recalculez simplu cu parabola reală a cablului */
+function drawHero2(){const W=hero.clientWidth,H=hero.clientHeight;if(!W)return;const y0=H*0.64,top=H*0.14,sag=y0-H*0.07,t1=W*0.26,t2=W*0.74,a=reduce?0:Math.sin(heroT*Math.PI)*H*0.04;
+ const cy=x=>{const u=(x-t1)/(t2-t1);return top+(sag-top)*(1-(2*u-1)**2)};
+ const dy=x=>(x>t1&&x<t2)?a*Math.sin(Math.PI*(x-t1)/(t2-t1)):0;
+ let deck='',hang='';for(let i=0;i<=40;i++){const x=W*0.03+W*0.94*i/40;deck+=(i?'L':'M')+x.toFixed(1)+' '+(y0+dy(x)).toFixed(1)}
+ for(let i=1;i<18;i++){const x=t1+(t2-t1)*i/18;hang+=`<line x1="${x.toFixed(1)}" y1="${cy(x).toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y0+dy(x)).toFixed(1)}"/>`}
+ let walk='';for(let i=0;i<9;i++){const x=t1+(t2-t1)*(0.12+i*0.095);walk+=`<circle cx="${x.toFixed(1)}" cy="${(y0+dy(x)-9).toFixed(1)}" r="3.2"/>`}
+ const side=(xa,xb,ya,yb)=>`M${xa} ${ya} Q${(xa+xb)/2} ${(ya+yb)/2+H*0.08} ${xb} ${yb}`;
+ hero.innerHTML=`<rect x="0" y="${y0+H*0.1}" width="${W}" height="${H}" fill="#08404b"/>
+ <path d="M0 ${y0+H*0.17} Q${W*0.25} ${y0+H*0.14} ${W*0.5} ${y0+H*0.17} T${W} ${y0+H*0.17}" stroke="#3a8d99" fill="none"/>
+ <g stroke="#8fb9bf" stroke-width="1">${hang}</g>
+ <g stroke="#eef5f5" stroke-width="2.6" fill="none"><path d="${side(W*0.03,t1,y0,top)}"/><path d="M${t1} ${top} Q${W/2} ${2*sag-top} ${t2} ${top}"/><path d="${side(t2,W*0.97,top,y0)}"/></g>
+ <rect x="${t1-8}" y="${top-8}" width="16" height="${y0-top+H*0.2}" rx="3" fill="#dce8ea"/><rect x="${t2-8}" y="${top-8}" width="16" height="${y0-top+H*0.2}" rx="3" fill="#dce8ea"/>
+ <path d="${deck}" stroke="#ff5a36" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="#fff">${walk}</g>`}
+new ResizeObserver(drawHero2).observe(hero);
+
+/* --- P2 pendul --- */
+const pc=$('pend'),px=pc.getContext('2d');
+const P={th:0,w:0,t:0,n:0,last:0,prev:0};
+function pv(){$('pLv').textContent=fmt(+$('pL').value)+' m';$('pMv').textContent=fmt(+$('pM').value,1)+' kg';$('pAv').textContent=$('pA').value+'°'}
+function pReset(){P.th=(+$('pA').value)*Math.PI/180;P.w=0;P.t=0;P.n=0;P.prev=P.th;P.cross=0;pv();$('pN').textContent='0';$('pT').textContent='0,00 s';$('pPer').textContent='–'}
+['pL','pM','pA','pG'].forEach(id=>$(id).addEventListener('input',pReset));$('pGo').addEventListener('click',pReset);pReset();
+function pStep(dt){const L=+$('pL').value,g=+$('pG').value;const f=(th,w)=>[w,-(g/L)*Math.sin(th)];
+ const k1=f(P.th,P.w),k2=f(P.th+k1[0]*dt/2,P.w+k1[1]*dt/2),k3=f(P.th+k2[0]*dt/2,P.w+k2[1]*dt/2),k4=f(P.th+k3[0]*dt,P.w+k3[1]*dt);
+ const old=P.th;P.th+=dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);P.w+=dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);P.t+=dt;
+ if(old<0&&P.th>=0){P.cross++;if(P.cross>=2){P.n=P.cross-1;P.tn=P.t-P.t0}else{P.t0=P.t}}}
+function pDraw(){const W=pc.clientWidth,H=pc.clientHeight;if(pc.width!==W*devicePixelRatio){pc.width=W*devicePixelRatio;pc.height=H*devicePixelRatio}px.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);px.clearRect(0,0,W,H);
+ const L=+$('pL').value,m=+$('pM').value,ox=W/2,oy=24,len=(H-70)*L/2;const bx=ox+len*Math.sin(P.th),by=oy+len*Math.cos(P.th);
+ px.strokeStyle=color('--line');px.setLineDash([4,5]);px.beginPath();px.moveTo(ox,oy);px.lineTo(ox,oy+len+20);px.stroke();px.setLineDash([]);
+ px.fillStyle=color('--ink');px.fillRect(ox-50,oy-8,100,8);px.strokeStyle=color('--ink');px.lineWidth=2;px.beginPath();px.moveTo(ox,oy);px.lineTo(bx,by);px.stroke();
+ const r=8+10*Math.sqrt(m/2);px.fillStyle='#ff5a36';px.beginPath();px.arc(bx,by,r,0,7);px.fill();
+ px.fillStyle=color('--mute');px.font='14px "Source Sans 3",sans-serif';px.fillText('ℓ = '+fmt(L)+' m',12,H-14)}
+
+/* --- P4 rezonanță --- */
+const rc=$('res'),rx=rc.getContext('2d');const R={x:0,v:0,t:0,hist:[]};const f0=1;
+function rv(){$('rFv').textContent=fmt(+$('rF').value)+' Hz';$('rZv').textContent=Math.round(+$('rZ').value*100)+'%';drawCurve()}
+['rF','rZ'].forEach(id=>$(id).addEventListener('input',rv));
+function ampSS(f,z){const r=f/f0;return 1/Math.sqrt((1-r*r)**2+(2*z*r)**2)}
+function rStep(dt){const w0=2*Math.PI*f0,w=2*Math.PI*(+$('rF').value),z=+$('rZ').value;const a=(x,v,t)=>w0*w0*Math.cos(w*t)-2*z*w0*v-w0*w0*x;
+ const k1v=a(R.x,R.v,R.t),k1x=R.v,k2v=a(R.x+k1x*dt/2,R.v+k1v*dt/2,R.t+dt/2),k2x=R.v+k1v*dt/2,k3v=a(R.x+k2x*dt/2,R.v+k2v*dt/2,R.t+dt/2),k3x=R.v+k2v*dt/2,k4v=a(R.x+k3x*dt,R.v+k3v*dt,R.t+dt),k4x=R.v+k3v*dt;
+ R.x+=dt/6*(k1x+2*k2x+2*k3x+k4x);R.v+=dt/6*(k1v+2*k2v+2*k3v+k4v);R.t+=dt}
+function rDraw(){const W=rc.clientWidth,H=rc.clientHeight;if(rc.width!==W*devicePixelRatio){rc.width=W*devicePixelRatio;rc.height=H*devicePixelRatio}rx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);rx.clearRect(0,0,W,H);
+ const A=Math.max(...R.hist,0);$('rA').textContent=fmt(A,1)+'×';
+ const sc=Math.min(W*0.42/26,9),cx=W/2,dx=Math.max(-W*0.45,Math.min(W*0.45,R.x*sc));
+ rx.fillStyle=color('--mute');rx.font='14px "Source Sans 3",sans-serif';rx.textAlign='center';rx.fillText('vedere de sus: podul se leagănă stânga–dreapta',cx,20);
+ rx.strokeStyle=color('--line');rx.setLineDash([5,5]);rx.beginPath();rx.moveTo(cx,30);rx.lineTo(cx,H-20);rx.stroke();rx.setLineDash([]);
+ // tablierul văzut de sus: o bandă curbată, maximă la mijloc
+ rx.fillStyle='#ff5a36';rx.beginPath();const y1=40,y2=H-30;for(let i=0;i<=30;i++){const y=y1+(y2-y1)*i/30,s=Math.sin(Math.PI*i/30);rx.lineTo(cx-22+dx*s,y)}for(let i=30;i>=0;i--){const y=y1+(y2-y1)*i/30,s=Math.sin(Math.PI*i/30);rx.lineTo(cx+22+dx*s,y)}rx.closePath();rx.fill();
+ rx.fillStyle=color('--ink');rx.fillRect(cx-40,y1-8,80,8);rx.fillRect(cx-40,y2,80,8);
+ // pietonii, care pășesc în ritmul împingerii
+ const ph=Math.cos(2*Math.PI*(+$('rF').value)*R.t);rx.fillStyle='#fff';for(let i=1;i<6;i++){const y=y1+(y2-y1)*i/6,s=Math.sin(Math.PI*i/6);rx.beginPath();rx.arc(cx+dx*s+ph*6,y,4,0,7);rx.fill()}}
+function curve(svg,fn,xmin,xmax,ymax,mark,unit,ghost){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const L=34,B=24,T=8,Rr=18;const X=f=>L+(f-xmin)/(xmax-xmin)*(W-L-Rr),Y=a=>H-B-Math.min(a,ymax)/ymax*(H-B-T);
+ const path=g=>{let d='';for(let i=0;i<=200;i++){const f=xmin+(xmax-xmin)*i/200;d+=(i?'L':'M')+X(f).toFixed(1)+' '+Y(g(f)).toFixed(1)}return d};
+ let ticks='';const step=(xmax-xmin)>1?0.5:0.05;for(let f=Math.ceil(xmin/step)*step;f<=xmax+1e-9;f+=step){ticks+=`<text x="${X(f)}" y="${H-6}" text-anchor="middle">${fmt(f,step<0.1?2:1)}</text>`}
+ svg.innerHTML=`<g font-size="12" fill="${color('--mute')}">${W>300?ticks:''}<text x="${W-Rr}" y="${H-B-4}" text-anchor="end">${unit}</text><text x="4" y="${T+10}">amplitudine</text></g>
+ <line x1="${L}" y1="${H-B}" x2="${W-Rr}" y2="${H-B}" stroke="${color('--line')}"/>${ghost?`<path d="${path(ghost)}" fill="none" stroke="${color('--mute')}" stroke-dasharray="4 4"/>`:''}
+ <path d="${path(fn)}" fill="none" stroke="${color('--teal2')}" stroke-width="2.5"/>${mark!=null?`<circle cx="${X(mark)}" cy="${Y(fn(mark))}" r="6" fill="#ff5a36"/>`:''}`}
+function drawCurve(){const z=+$('rZ').value;curve($('resCurve'),f=>ampSS(f,z),0.3,2,26,+$('rF').value,'Hz',z>0.021?f=>ampSS(f,0.02):null)}
+new ResizeObserver(drawCurve).observe($('resCurve'));rv();
+let r1ok=false;
+$('r1b').addEventListener('click',()=>{const v=parseFloat(String($('r1').value).replace(',','.'));const f=$('r1f');
+ if(isNaN(v)){f.textContent='Scrie o valoare în Hz.';f.className='fb no';return}
+ if(Math.abs(v-1)<=0.05){f.textContent='Corect: aproximativ 1 Hz, adică exact frecvența proprie a podului. Aceasta este rezonanța.';f.className='fb ok';r1ok=true;p4check()}
+ else{f.textContent=v<1?'Mai sus. Amplitudinea încă poate crește dacă mărești frecvența.':'Mai jos. Ai trecut de vârf: urmărește punctul portocaliu pe curbă.';f.className='fb no'}});
+quiz('q4',[
+ {q:'Sarcina 2. Ce se întâmplă cu vârful curbei când crești amortizarea?',c:1,o:[['Se mută la altă frecvență, mult mai mare.','Uită-te la punctul cel mai înalt: rămâne aproape în același loc, lângă 1 Hz.'],['Scade mult, iar curba se lățește.','Corect. Amortizarea transformă o parte din energia oscilației în căldură, la fiecare perioadă. Vârful scade, rezonanța devine mai „blândă”.'],['Nu se schimbă nimic.','Mută glisorul de amortizare spre 20–30% și compară curba plină cu cea punctată.']]},
+ {q:'Sarcina 3. Ca să liniștească podul din Londra, inginerii nu l-au făcut mai rigid, ci au montat zeci de amortizoare. De ce a fost o alegere bună?',c:2,o:[['Pentru că amortizoarele schimbă frecvența pașilor oamenilor.','Nu. Oamenii merg la fel. Amortizoarele acționează asupra podului.'],['Pentru că amortizoarele fac podul mai ușor.','Nu. Amortizoarele chiar adaugă masă. Rolul lor este altul.'],['Pentru că amortizarea scade vârful rezonanței fără să schimbe forma podului.','Corect. Rigidizarea ar fi mutat frecvența proprie departe de cea a pașilor, dar ar fi schimbat mult aspectul podului. Amortizoarele (37 vâscoase și 52 cu masă acordată) au tăiat vârful rezonanței; podul s-a redeschis în februarie 2002.']]}
+],'p4',()=>p4check());
+function p4check(){if(r1ok&&solved.q4)done('p4')}
+
+/* --- P5 turn cu amortizor cu masă acordată --- */
+const tc=$('tmd'),tx=tc.getContext('2d');const g=9.81,f1=0.15,w1=2*Math.PI*f1,z1=0.02;
+function resp(w,l,mu,z2){const k1=w1*w1,c1=2*z1*w1,m=mu,k2=m*g/l,w2=Math.sqrt(g/l),c2=2*z2*m*w2;
+ const C=(a,b)=>({a,b}),mul=(p,q)=>C(p.a*q.a-p.b*q.b,p.a*q.b+p.b*q.a),sub=(p,q)=>C(p.a-q.a,p.b-q.b),div=(p,q)=>{const d=q.a*q.a+q.b*q.b;return C((p.a*q.a+p.b*q.b)/d,(p.b*q.a-p.a*q.b)/d)};
+ const Z11=C(k1+k2-w*w,(c1+c2)*w),Z12=C(-k2,-c2*w),Z22=C(k2-m*w*w,c2*w);const D=sub(mul(Z11,Z22),mul(Z12,Z12));
+ const X1=div(C(Z22.a*k1,Z22.b*k1),D),X2=div(mul(C(k2,c2*w),X1),Z22);return{X1,X2}}
+const base=1/(2*z1);
+function tState(){return{l:+$('tL').value,mu:+$('tM').value/100,z2:+$('tZ').value}}
+let tPeakW=w1,tok=false;
+function tUpdate(){const s=tState();$('tLv').textContent=fmt(s.l,1)+' m';$('tMv').textContent=fmt(s.mu*100,1)+'%';$('tZv').textContent=Math.round(s.z2*100)+'%';
+ let pk=0;for(let i=0;i<=600;i++){const w=w1*(0.4+1.4*i/600),r=resp(w,s.l,s.mu,s.z2).X1,a=Math.hypot(r.a,r.b);if(a>pk){pk=a;tPeakW=w}}
+ const pct=pk/base*100;$('tPct').textContent=Math.round(pct)+'%';$('tBar').style.width=Math.min(100,pct)+'%';
+ const fb=$('tFb');if(pct<25){fb.textContent='Nivel maestru: sub 25%. Ai găsit aproape reglajul optim.';fb.className='fb ok'}else if(pct<35){fb.textContent='Misiune îndeplinită: turnul e în siguranță. Poți coborî sub 25%?';fb.className='fb ok'}else{fb.textContent=s.l<9?'Pendulul oscilează prea repede față de turn. Cum îi mărești perioada?':(s.z2<0.04?'Aproape. Cu frânare aproape zero, apar două vârfuri înalte de o parte și de alta. Mărește puțin frânarea.':'Încă peste ținta de 35%. Ajustează lungimea și frânarea, sau mărește masa.');fb.className='fb no'}
+ if(pct<35&&!tok){tok=true;p5check()}
+ curve($('tmdCurve'),f=>{const r=resp(2*Math.PI*f,s.l,s.mu,s.z2).X1;return Math.hypot(r.a,r.b)},0.08,0.25,26,null,'Hz',f=>{const r=f/f1;return 1/Math.sqrt((1-r*r)**2+(2*z1*r)**2)})}
+['tL','tM','tZ'].forEach(id=>$(id).addEventListener('input',tUpdate));new ResizeObserver(tUpdate).observe($('tmdCurve'));
+let tt=0;
+function tDraw(){const W=tc.clientWidth,H=tc.clientHeight;if(tc.width!==W*devicePixelRatio){tc.width=W*devicePixelRatio;tc.height=H*devicePixelRatio}tx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);tx.clearRect(0,0,W,H);
+ const s=tState(),r=resp(w1,s.l,s.mu,s.z2);const ph=w1*tt*6;// animația rulează de 6 ori mai repede decât timpul real
+ const x1=(r.X1.a*Math.cos(ph)-r.X1.b*Math.sin(ph)),x2=(r.X2.a*Math.cos(ph)-r.X2.b*Math.sin(ph));
+ const sc=Math.min(W*0.22/26,5),bw=Math.min(90,W*0.24),cx=W/2,gy=H-26,top=40;
+ tx.fillStyle=color('--panel');tx.fillRect(0,gy,W,26);
+ const lean=x1*sc;tx.fillStyle=color('--teal2');tx.beginPath();tx.moveTo(cx-bw/2,gy);tx.lineTo(cx+bw/2,gy);tx.lineTo(cx+bw/2*0.7+lean,top);tx.lineTo(cx-bw/2*0.7+lean,top);tx.closePath();tx.fill();
+ tx.strokeStyle='#ffffff55';for(let i=1;i<10;i++){const y=gy-(gy-top)*i/10,o=lean*i/10;tx.beginPath();tx.moveTo(cx-bw/2*(1-0.3*i/10)+o,y);tx.lineTo(cx+bw/2*(1-0.3*i/10)+o,y);tx.stroke()}
+ const sx=cx+lean,sy=top+12,plen=Math.min((gy-top)*0.3,12+s.l*4),bx=sx+Math.max(-W*0.2,Math.min(W*0.2,(x2-x1)*sc*0.8)),by=sy+plen;
+ tx.strokeStyle=color('--ink');tx.lineWidth=2;tx.beginPath();tx.moveTo(sx,sy);tx.lineTo(bx,by);tx.stroke();tx.fillStyle='#ffc23a';tx.beginPath();tx.arc(bx,by,6+s.mu*200,0,7);tx.fill();
+ tx.fillStyle=color('--mute');tx.font='14px "Source Sans 3",sans-serif';tx.textAlign='left';tx.fillText('vânt în rafale, în ritmul turnului',10,20);tx.fillText('mișcare exagerată, accelerată',10,H-34)}
+
+/* card adevărat/fals */
+const TF=[['Podul Tacoma Narrows (SUA, 1940) s-a prăbușit din cauza unei rezonanțe simple cu rafalele vântului.',false,'Fals, deși apare așa în multe manuale. Un vânt moderat, care nu bătea periodic, a produs un „flutter” aeroelastic: o oscilație de torsiune auto-întreținută, în care chiar mișcarea podului schimba forțele aerului. Nu a fost nevoie ca vântul să bată periodic.'],
+ ['Modelul nostru are un singur mod de oscilație; o clădire reală oscilează în mai multe moduri, fiecare cu frecvența lui.',true,'Adevărat. De aceea Taipei 101 are și amortizoare mai mici în vârf, pentru alte vibrații.'],
+ ['Amortizorul din Taipei 101 cântărește 660 de tone și atârnă între etajele 87 și 92.',true,'Adevărat (Guinness World Records). Vizitatorii îl pot vedea de pe platformele de observație.']];
+const tfOk=new Set();
+$('tfBox').innerHTML=TF.map((t,i)=>`<div class="tf"><span>${t[0]}</span><div class="row"><button data-t="${i}" data-v="1">Adevărat</button><button data-t="${i}" data-v="0">Fals</button></div><p class="fb" id="tf${i}" style="grid-column:1/-1;margin:0"></p></div>`).join('');
+$('tfBox').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const i=+b.dataset.t,ans=b.dataset.v==='1',ok=ans===TF[i][1];const f=$('tf'+i);
+ f.textContent=ok?TF[i][2]:'Mai gândește-te. '+(i===0?'Caută ce spune APS News despre „flutter”.':'Recitește textul de deasupra simulării.');f.className='fb '+(ok?'ok':'no');if(ok)tfOk.add(i);p5check()});
+function p5check(){if(tok&&tfOk.size===TF.length)done('p5')}
+tUpdate();
+
+/* final */
+const CH=['explic ce este frecvența proprie a unui oscilator și de ce depinde ea la pendul','prezic cum se schimbă perioada când modific lungimea, masa sau g','măsor o perioadă cu eroare mică și obțin g din grafic','explic rezonanța și rolul amortizării, folosind o curbă de rezonanță','spun ce explică modelul de oscilator și unde nu mai funcționează'];
+S.chk=S.chk||[];$('checks').innerHTML=CH.map((c,i)=>`<label><input type="checkbox" data-c="${i}" ${S.chk[i]?'checked':''}> Pot să ${c}.</label>`).join('');
+$('checks').addEventListener('change',e=>{const i=+e.target.dataset.c;S.chk[i]=e.target.checked;save();finCheck()});
+const CARDS=[['Leagănul unui copil','Oscilatorul este leagănul (un pendul). Îl împing periodic, cu mâna sau din picioare. Ca să urce cât mai sus, împing o dată la fiecare perioadă, exact când leagănul începe să coboare: folosesc rezonanța. Ca să-l opresc, împing în sens opus mișcării, adică îl amortizez.'],
+ ['Mașina de spălat la centrifugare','Oscilatorul este cuva, prinsă pe arcuri. O împinge periodic rufele distribuite neuniform, la fiecare rotație. Când turația trece prin frecvența proprie a cuvei, mașina vibrează puternic; amortizoarele din interior și trecerea rapidă prin acea turație limitează vibrația.'],
+ ['Geamul care zbârnâie la o melodie','Oscilatorul este geamul sau o piesă din rama lui. Îl împing undele sonore ale basului, care au o anumită frecvență. Zbârnâie doar la notele apropiate de frecvența lui proprie; o garnitură de cauciuc ar mări amortizarea.'],
+ ['Autobuzul care vibrează la o anumită turație','Oscilatorul este o piesă a caroseriei, de exemplu o oglindă sau un panou. Motorul o împinge periodic, cu o frecvență care crește cu turația. La o anumită turație cele două frecvențe coincid și piesa vibrează tare; de aceea motoarele sunt prinse pe suporturi de cauciuc.']];
+$('cards').innerHTML=CARDS.map((c,i)=>`<button data-k="${i}" class="${S.card===i?'sel':''}">${c[0]}</button>`).join('');
+const paintCard=()=>{if(S.card!=null)$('trTxt').textContent=CARDS[S.card][1]};paintCard();
+$('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.card=+b.dataset.k;save();$('cards').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));paintCard();finCheck()});
+$('tr').addEventListener('input',finCheck);
+function finCheck(){if(S.card!=null&&(S.txt.tr||'').trim().split(/\s+/).length>=15&&S.chk.filter(Boolean).length>=3)done('final')}
+$('copy').addEventListener('click',async()=>{const names={p1:'P1',p2:'P2',p3:'P3',p4:'P4',p5:'P5',final:'Final'};
+ const txt=['Toolkit „De ce dansează podurile?” – rezumat','Piese finalizate: '+(PIECES.filter(p=>S.done[p]).map(p=>names[p]).join(', ')||'niciuna'),'Ipoteza din P1: '+(S.txt.hyp||'–'),'g măsurat în P3: '+$('dqG').textContent+' m/s²'+(demoUsed?' (date-exemplu)':''),'Pot să: '+CH.filter((c,i)=>S.chk[i]).join('; '),'Card de transfer: '+(S.card!=null?CARDS[S.card][0]:'–'),'Explicația mea: '+(S.txt.tr||'–')].join('\n');
+ try{await navigator.clipboard.writeText(txt);$('copyFb').textContent='Copiat. Lipește-l unde ți-a cerut profesorul.';$('copyFb').className='fb ok'}catch(e){$('copyFb').textContent='Copierea nu e permisă aici; selectează textele manual.';$('copyFb').className='fb no'}});
+
+/* --- P3 data quest --- */
+const DEMO=[[30,11.1],[50,14.2],[70,16.8],[90,19.0],[110,21.1]];
+if(!S.dq.length)S.dq=[['',''],['',''],['',''],['',''],['','']];
+let demoUsed=!!S.demo;
+function dqRender(){$('dqT').tBodies[0].innerHTML=S.dq.map((r,i)=>`<tr><td>${i+1}</td><td><input type="number" inputmode="decimal" step="any" data-r="${i}" data-c="0" value="${r[0]}" aria-label="lungimea ${i+1} în cm"></td><td><input type="number" inputmode="decimal" step="any" data-r="${i}" data-c="1" value="${r[1]}" aria-label="timpul pentru 10 oscilații, rândul ${i+1}"></td><td id="dT${i}"></td><td id="dT2${i}"></td></tr>`).join('');dqCalc()}
+function dqCalc(){const pts=[];S.dq.forEach((r,i)=>{const l=parseFloat(r[0])/100,t=parseFloat(r[1]);if(l>0&&t>0){const T=t/10;pts.push([l,T*T]);$('dT'+i).textContent=fmt(T,3);$('dT2'+i).textContent=fmt(T*T,3)}else{$('dT'+i).textContent='';$('dT2'+i).textContent=''}});
+ const svg=$('dqPlot'),W=svg.clientWidth,H=svg.clientHeight;let k=null;
+ if(pts.length>=3){let a=0,b=0;pts.forEach(p=>{a+=p[0]*p[1];b+=p[0]*p[0]});k=a/b}
+ const gv=k?4*Math.PI*Math.PI/k:null;$('dqG').textContent=gv?fmt(gv,2):'–';const fb=$('dqFb');
+ if(!gv){fb.textContent='Completează cel puțin 3 rânduri.';fb.className='fb'}
+ else if(gv>9.3&&gv<10.3){fb.textContent=demoUsed?'Așa arată un set bun. Acum golește tabelul și pune datele tale.':'Excelent: valoarea ta e la mai puțin de 5% de 9,81 m/s². Modelul funcționează și în realitate.';fb.className='fb ok';if(!demoUsed)done('p3')}
+ else{fb.textContent=(gv<9.3?'Valoare prea mică: ':'Valoare prea mare: ')+'verifică dacă ai măsurat ℓ până la mijlocul obiectului, dacă unghiul a fost mic și dacă ai numărat exact 10 oscilații complete.';fb.className='fb no'}
+ if(!W)return;const L=40,B=30,T=10,Rr=10,xm=Math.max(1.2,...pts.map(p=>p[0]*1.1)),ym=Math.max(5,...pts.map(p=>p[1]*1.1));const X=v=>L+v/xm*(W-L-Rr),Y=v=>H-B-v/ym*(H-B-T);
+ let tk='';for(let v=0;v<=xm+1e-9;v+=0.2)tk+=`<text x="${X(v)}" y="${H-12}" text-anchor="middle">${fmt(v,1)}</text>`;for(let v=0;v<=ym+1e-9;v+=1)tk+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ svg.innerHTML=`<g font-size="12" fill="${color('--mute')}">${tk}<text x="${W-Rr}" y="${H-B-6}" text-anchor="end">ℓ (m)</text><text x="${L+4}" y="${T+12}">T² (s²)</text></g>
+ <line x1="${L}" y1="${H-B}" x2="${W-Rr}" y2="${H-B}" stroke="${color('--line')}"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="${color('--line')}"/>
+ ${k?`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(Math.min(xm,ym/k))}" y2="${Y(k*Math.min(xm,ym/k))}" stroke="${color('--teal2')}" stroke-width="2"/>`:''}${pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="#ff5a36"/>`).join('')}`}
+$('dqT').addEventListener('input',e=>{const i=e.target.dataset;if(i.r==null)return;S.dq[+i.r][+i.c]=e.target.value;save();dqCalc()});
+$('dqDemo').addEventListener('click',()=>{S.dq=DEMO.map(r=>[String(r[0]),String(r[1])]);demoUsed=true;S.demo=true;save();dqRender()});
+$('dqClr').addEventListener('click',()=>{S.dq=S.dq.map(()=>['','']);demoUsed=false;S.demo=false;save();dqRender()});
+new ResizeObserver(dqCalc).observe($('dqPlot'));dqRender();
+
+/* bucla de animație: rulează doar ce e pe ecran */
+const vis={};const io=new IntersectionObserver(es=>es.forEach(e=>vis[e.target.id]=e.isIntersecting));['heroSvg','pend','res','tmd'].forEach(id=>io.observe($(id)));
+let last=performance.now(),acc=0;
+function loop(now){let dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(vis.heroSvg&&!reduce){heroT+=dt;drawHero2()}
+ if(vis.pend){for(let i=0;i<8;i++)pStep(dt/8);if(P.n>0){$('pN').textContent=P.n;$('pT').textContent=fmt(P.tn)+' s';$('pPer').textContent=fmt(P.tn/P.n,3)+' s'}pDraw()}
+ if(vis.res){for(let i=0;i<10;i++)rStep(dt/10);R.hist.push(Math.abs(R.x));if(R.hist.length>300)R.hist.shift();rDraw()}
+ if(vis.tmd){tt+=reduce?0:dt;tDraw()}
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
